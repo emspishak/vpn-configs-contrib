@@ -4,7 +4,7 @@ shopt -s globstar
 
 # Link might be updated, originally found on support page:
 # https://privatevpn.com/support/getting-started/miscellaneous/openvpn/openvpn-configurations-files
-PVPN_CONFIGS_URL="https://privatevpn.com/client/PrivateVPN-TUN.zip"
+PVPN_CONFIGS_URL="https://ovpnstorage.privatevpn.com/PrivateVPN-TUN.zip"
 
 # From PrivateVPN support as of 4/11/2020
 KNOWN_DEDICATED_IP_SERVERS_LIST=$(cat <<EOF
@@ -80,7 +80,7 @@ mkdir -p tcp \
 	forwarding
 
 # Download/unpack PrivateVPN configs
-curl -sOJL "$PVPN_CONFIGS_URL"
+curl -kOJL "$PVPN_CONFIGS_URL"
 unzip -qo -d extracted *.zip
 
 # Copy original PrivateVPN configuration files
@@ -89,7 +89,7 @@ find ./extracted -name '*-TUN-443.ovpn' -exec cp {} ./tcp/ \;
 
 # Cleanup original PrivateVPN configs
 rm -f *.zip
-rm -rf extracted
+sudo rm -rf extracted
 
 # Make config names more human-friendly
 for file in **/*.ovpn; do
@@ -110,6 +110,7 @@ sed -i 's/\r$//g' **/*.ovpn
 
 # Remove unwanted OVPN options
 sed -i "/tun-ipv6/d" **/*.ovpn
+sed -i "/ncp-disable/d" **/*.ovpn
 
 # Add wanted OVPN options
 sed -i '/verb 3/a\
